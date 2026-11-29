@@ -59,10 +59,60 @@ export const MOVIE_TRANSITION_OPTIONS = {
   tEnd: ['All in all, I give Hexed', 'Without a doubt,', 'If you love magical adventures,', 'In conclusion, I recommend Hexed because'],
 };
 
-export function isMovieTopic(topic?: { topicId?: string; category?: string } | null): boolean {
-  if (!topic) return false;
-  return topic.topicId === 'movie-hexed' || (topic.category || '').toLowerCase().includes('movie');
+export const DESIGN_TRANSITION_OPTIONS = {
+  t1: ['First, in the cozy sleeping nook,', 'To begin, on the left side of the room,', 'Right in the snuggest corner,', 'The comfiest zone in Bun Bun’s room is'],
+  tz1: ['I chose this because', 'To make it extra cozy,', 'Right beside the bed,', 'Its colors and textures'],
+  t2: ['Next, over in the craft and play zone,', 'In the middle of the room,', 'Another special corner I designed is', 'Right along the wooden wall,'],
+  tz2: ['For example, there is a miniature', 'On the tiny desk, Bun Bun keeps', 'This spot is perfect because', 'I even built a spot for'],
+  t3: ['Best of all, for decorations and lighting,', 'Up on the walls and ceiling,', 'Finally, my favorite custom touch is', 'To make the room feel truly one-of-a-kind,'],
+  tz3: ['For instance,', 'It matches Bun Bun’s sunny style because', 'Whenever Bun Bun’s pom-pom buddy visits,', 'This handcrafted detail'],
+  tEnd: ['All in all, Bun Bun’s dream room is', 'Without a doubt,', 'Now Bun Bun finally has', 'Welcome home, Bun Bun—'],
+};
+
+export type TopicGenre = 'documentary' | 'movie' | 'design';
+
+export function getTopicGenre(topic?: { topicId?: string; category?: string } | null): TopicGenre {
+  if (!topic) return 'documentary';
+  const cat = (topic.category || '').toLowerCase();
+  if (topic.topicId === 'movie-hexed' || cat.includes('movie')) return 'movie';
+  if (topic.topicId === 'bun-bun-room' || cat.includes('design')) return 'design';
+  return 'documentary';
 }
+
+export function isMovieTopic(topic?: { topicId?: string; category?: string } | null): boolean {
+  return getTopicGenre(topic) === 'movie';
+}
+
+export function getTransitionsForTopic(topic?: { topicId?: string; category?: string } | null) {
+  const genre = getTopicGenre(topic);
+  if (genre === 'movie') return MOVIE_TRANSITION_OPTIONS;
+  if (genre === 'design') return DESIGN_TRANSITION_OPTIONS;
+  return TRANSITION_OPTIONS;
+}
+
+export const MODEL_BUN_BUN_ROOM = {
+  catchyTitle: "Welcome to Bun Bun's Sunny Miniature Loft!",
+  hookSentence: 'TA-DA! One ordinary wooden shelf just transformed into the coziest miniature dream bedroom for a sunny yellow 3D-printed bunny!',
+  topicSentence: 'I designed a whimsical, handcrafted room for Bun Bun that blends snug sleeping spots, tiny art displays, and fun hangout corners.',
+  fact1: 'First, in the cozy sleeping nook, Bun Bun curls up in a soft pastel patchwork bed piled high with teal and orange pillows.',
+  zoom1: 'I chose this because the bright teal and orange pillows match the fuzzy pipe-cleaner crown perched right on Bun Bun’s ears!',
+  fact2: 'Next, over in the craft and play zone, a miniature wooden desk holds Bun Bun’s tiny paper notebook and lilac clay tablet.',
+  zoom2: 'I even built a spot for Bun Bun’s fuzzy red googly-eyed pom-pom buddy on a plush round cushion right next to the desk.',
+  fact3: 'Best of all, for decorations and lighting, warm twinkling fairy lights outline the wall above Bun Bun’s handmade sky-and-grass painting.',
+  zoom3: 'This handcrafted detail makes the whole wooden loft glow like a real storybook treehouse at bedtime!',
+  closingSentence: 'All in all, Bun Bun’s dream room is the ultimate miniature hideout—cozy, colorful, and made with love!',
+};
+
+export const DESIGN_CHECKLIST_LABELS = [
+  "My room title makes readers excited to tour Bun Bun's room.",
+  'I started with a vivid Hook sentence (no boring question!).',
+  'My Topic Sentence describes the overall theme and vibe of the room.',
+  'I designed 3 special room zones AND zoomed in with colors, textures, or reasons.',
+  'I used spatial & transition words (like First, Next, Best of all) to guide the tour.',
+  'I ended with a warm closing sentence that sums up Bun Bun’s dream room.',
+  'I checked CAPITAL letters at the start and . ? ! at the end.',
+  'I upgraded at least 2 sleepy words using the Word Vault!',
+];
 
 export const MODEL_MIMIC_OCTOPUS = {
   catchyTitle: "The Ocean's Greatest Shape-Shifter",
@@ -101,7 +151,7 @@ export const MOVIE_CHECKLIST_LABELS = [
   'I upgraded at least 2 sleepy words using the Word Vault!',
 ];
 
-export const STICKER_PALETTE = ['🐙', '🪼', '🌋', '🪴', '🏺', '🐻', '🚀', '✨', '🔮', '🐱', '🎬', '⭐'];
+export const STICKER_PALETTE = ['🐰', '🥕', '🛋️', '💡', '🎨', '🐙', '🌋', '🪴', '✨', '🐱', '🎬', '⭐'];
 
 export const CHECKLIST_LABELS = [
   'My title makes a reader curious to read more.',

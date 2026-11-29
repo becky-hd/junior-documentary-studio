@@ -3,15 +3,15 @@ import type { TopicItem, WordVaultItem, WritingDraft } from '../types';
 import { TOPIC_FACT_IMAGES, type FactImageItem } from '../data/topicImages';
 import {
   HOOK_SUPERPOWERS,
+  MODEL_BUN_BUN_ROOM,
   MODEL_HEXED_REVIEW,
   MODEL_MIMIC_OCTOPUS,
-  MOVIE_TRANSITION_OPTIONS,
-  TRANSITION_OPTIONS,
   assembleParagraphs,
   countDraftWords,
   countFilledBlocks,
   detectSleepyWords,
-  isMovieTopic,
+  getTopicGenre,
+  getTransitionsForTopic,
   replaceSleepyWord,
 } from '../data/writingHelpers';
 
@@ -43,6 +43,13 @@ const MOVIE_TITLE_STARTERS = [
   'Flying High in ',
 ];
 
+const DESIGN_TITLE_STARTERS = [
+  "Welcome to Bun Bun's ",
+  'Inside the Cozy ',
+  'Dream Room Makeover: ',
+  'My Miniature Loft for ',
+];
+
 const TOPIC_STARTERS = [
   'Meet the amazing ',
   'Get ready to explore ',
@@ -55,6 +62,13 @@ const MOVIE_TOPIC_STARTERS = [
   'Hexed is a magical adventure about ',
   'After watching Hexed, I think ',
   'From start to finish, Hexed tells the story of ',
+];
+
+const DESIGN_TOPIC_STARTERS = [
+  "Welcome to Bun Bun's brand-new ",
+  'I designed a cozy miniature room for Bun Bun that feels ',
+  "Step inside Bun Bun's dream bedroom, where ",
+  'My sunny yellow 3D-printed bunny deserves a room filled with ',
 ];
 
 interface SleepyHelperProps {
@@ -107,11 +121,25 @@ export function Mission2Blueprint({
   const [showFactPack, setShowFactPack] = useState(true);
   const [zoomedPhoto, setZoomedPhoto] = useState<FactImageItem | null>(null);
   const factPhotos = TOPIC_FACT_IMAGES[topic.topicId] || TOPIC_FACT_IMAGES['mimic-octopus'];
-  const movieMode = isMovieTopic(topic);
-  const activeModel = movieMode ? MODEL_HEXED_REVIEW : MODEL_MIMIC_OCTOPUS;
-  const activeTransitions = movieMode ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
-  const activeTitleStarters = movieMode ? MOVIE_TITLE_STARTERS : TITLE_STARTERS;
-  const activeTopicStarters = movieMode ? MOVIE_TOPIC_STARTERS : TOPIC_STARTERS;
+  const genre = getTopicGenre(topic);
+  const movieMode = genre === 'movie';
+  const designMode = genre === 'design';
+  const activeModel = designMode
+    ? MODEL_BUN_BUN_ROOM
+    : movieMode
+      ? MODEL_HEXED_REVIEW
+      : MODEL_MIMIC_OCTOPUS;
+  const activeTransitions = getTransitionsForTopic(topic);
+  const activeTitleStarters = designMode
+    ? DESIGN_TITLE_STARTERS
+    : movieMode
+      ? MOVIE_TITLE_STARTERS
+      : TITLE_STARTERS;
+  const activeTopicStarters = designMode
+    ? DESIGN_TOPIC_STARTERS
+    : movieMode
+      ? MOVIE_TOPIC_STARTERS
+      : TOPIC_STARTERS;
 
   const filledBlocks = countFilledBlocks(draft);
   const wordCount = countDraftWords(draft);
@@ -123,8 +151,7 @@ export function Mission2Blueprint({
 
   function handleSwitchTopic(newTopicId: string) {
     const nextTopic = topics.find((t) => t.topicId === newTopicId);
-    const nextIsMovie = isMovieTopic(nextTopic);
-    const nextTransitions = nextIsMovie ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
+    const nextTransitions = getTransitionsForTopic(nextTopic);
     onChangeDraft((prev) => ({
       ...prev,
       topicId: newTopicId,
@@ -171,8 +198,50 @@ export function Mission2Blueprint({
     zoomPrompt: string;
     modelFact: string;
     modelZoom: string;
-  }[] = movieMode
+  }[] = designMode
     ? [
+        {
+          num: 1,
+          tKey: 't1',
+          fKey: 'fact1',
+          tzKey: 'tz1',
+          zKey: 'zoom1',
+          factHeading: '4A. Zone #1: The Cozy Sleeping Nook',
+          zoomHeading: '🔍 4B. Zoom-In: Colors, Soft Textures & Why Bun Bun Loves It!',
+          factPrompt: "Describe Bun Bun's bed, blankets, pillows, or loft corner!",
+          zoomPrompt: "ZOOM IN! Explain what colors or soft fabrics you picked and how it fits Bun Bun's style.",
+          modelFact: activeModel.fact1,
+          modelZoom: activeModel.zoom1,
+        },
+        {
+          num: 2,
+          tKey: 't2',
+          fKey: 'fact2',
+          tzKey: 'tz2',
+          zKey: 'zoom2',
+          factHeading: '5A. Zone #2: The Craft, Study & Play Corner',
+          zoomHeading: '🔍 5B. Zoom-In: Tiny Furniture & Special Items!',
+          factPrompt: 'What miniature desk, shelves, or play spots did you design for Bun Bun?',
+          zoomPrompt: "ZOOM IN! Mention tiny details like the mini notebook, clay tablet, or a cozy seat for Bun Bun's red pom-pom buddy!",
+          modelFact: activeModel.fact2,
+          modelZoom: activeModel.zoom2,
+        },
+        {
+          num: 3,
+          tKey: 't3',
+          fKey: 'fact3',
+          tzKey: 'tz3',
+          zKey: 'zoom3',
+          factHeading: '6A. Zone #3: Lighting, Wall Art & Custom Surprises',
+          zoomHeading: '🔍 6B. Zoom-In: What Makes It Feel Like Home!',
+          factPrompt: 'What fairy lights, handmade paintings, rugs, or 3D-printed decorations make the room sparkle?',
+          zoomPrompt: 'ZOOM IN! Describe how this detail makes the room feel warm, magical, or fun when friends visit.',
+          modelFact: activeModel.fact3,
+          modelZoom: activeModel.zoom3,
+        },
+      ]
+    : movieMode
+      ? [
         {
           num: 1,
           tKey: 't1',
@@ -263,16 +332,27 @@ export function Mission2Blueprint({
           <div className="card-header-row">
             <div>
               <span className="step-badge badge-blue">
-                {movieMode ? 'MISSION 2 • MOVIE REVIEW & STORY LAB' : 'MISSION 2 • STRUCTURED WRITING LAB'}
+                {designMode
+                  ? 'MISSION 2 • ROOM DESIGN & DESCRIPTIVE LAB'
+                  : movieMode
+                    ? 'MISSION 2 • MOVIE REVIEW & STORY LAB'
+                    : 'MISSION 2 • STRUCTURED WRITING LAB'}
               </span>
               <h2 className="section-title">
-                {topic.emoji} {movieMode ? 'Movie Review Blueprint:' : 'Documentary Blueprint:'}{' '}
+                {topic.emoji}{' '}
+                {designMode
+                  ? 'Room Design Blueprint:'
+                  : movieMode
+                    ? 'Movie Review Blueprint:'
+                    : 'Documentary Blueprint:'}{' '}
                 {topic.title}
               </h2>
               <p className="section-sub">
-                {movieMode
-                  ? 'Share your thoughts, favorite moments, and big takeaway from the movie—one structured block at a time!'
-                  : 'Build your nonfiction page one structured block at a time. Every box you fill magically builds your published book page!'}
+                {designMode
+                  ? 'Give readers a vivid guided tour of Bun Bun’s dream miniature room—zone by zone with sensory details!'
+                  : movieMode
+                    ? 'Share your thoughts, favorite moments, and big takeaway from the movie—one structured block at a time!'
+                    : 'Build your nonfiction page one structured block at a time. Every box you fill magically builds your published book page!'}
               </p>
             </div>
             <div className="blueprint-controls">
@@ -301,12 +381,16 @@ export function Mission2Blueprint({
                 onClick={() => setShowFactPack((v) => !v)}
               >
                 {showFactPack
-                  ? movieMode
-                    ? '🎬 Hide Guide'
-                    : '🔎 Hide Facts'
-                  : movieMode
-                    ? '🎬 Show Guide'
-                    : '🔎 Show Facts'}
+                  ? designMode
+                    ? '🏠 Hide Brief'
+                    : movieMode
+                      ? '🎬 Hide Guide'
+                      : '🔎 Hide Facts'
+                  : designMode
+                    ? '🏠 Show Brief'
+                    : movieMode
+                      ? '🎬 Show Guide'
+                      : '🔎 Show Facts'}
               </button>
             </div>
           </div>
@@ -346,7 +430,13 @@ export function Mission2Blueprint({
         {/* BLOCK 1: TITLE */}
         <section className="blueprint-block block-intro">
           <div className="block-title-row">
-            <h3>{movieMode ? '1. Catchy Movie Review Headline' : '1. Catchy Documentary Title'}</h3>
+            <h3>
+              {designMode
+                ? "1. Catchy Room Makeover Title"
+                : movieMode
+                  ? '1. Catchy Movie Review Headline'
+                  : '1. Catchy Documentary Title'}
+            </h3>
             <span className={`block-status ${draft.catchyTitle.trim() ? 'status-done' : ''}`}>
               {draft.catchyTitle.trim() ? '✅ Ready' : '✏️ Waiting'}
             </span>
@@ -359,7 +449,14 @@ export function Mission2Blueprint({
                 type="button"
                 className="starter-pill"
                 onClick={() =>
-                  setField('catchyTitle', movieMode ? `${st}Hexed` : `${st}${topic.title}`)
+                  setField(
+                    'catchyTitle',
+                    designMode
+                      ? `${st}Sunny Loft`
+                      : movieMode
+                        ? `${st}Hexed`
+                        : `${st}${topic.title}`
+                  )
                 }
               >
                 + {st}...
@@ -436,9 +533,11 @@ export function Mission2Blueprint({
         <section className="blueprint-block block-intro">
           <div className="block-title-row">
             <h3>
-              {movieMode
-                ? '3. Story Setup & Your Big Opinion'
-                : '3. Topic Sentence (State Your Big Idea!)'}
+              {designMode
+                ? '3. Room Theme & Big Vision (Topic Sentence)'
+                : movieMode
+                  ? '3. Story Setup & Your Big Opinion'
+                  : '3. Topic Sentence (State Your Big Idea!)'}
             </h3>
             <span className={`block-status ${draft.topicSentence.trim() ? 'status-done' : ''}`}>
               {draft.topicSentence.trim() ? '✅ Ready' : '✏️ Waiting'}
@@ -462,9 +561,11 @@ export function Mission2Blueprint({
             rows={2}
             maxLength={450}
             placeholder={
-              movieMode
-                ? `Briefly introduce the movie and share what you thought! Example: ${topic.modelTopicSentence}`
-                : `Tell readers what your whole book page is about! Example: ${topic.modelTopicSentence}`
+              designMode
+                ? `Describe the overall theme, vibe, and colors of Bun Bun's room! Example: ${topic.modelTopicSentence}`
+                : movieMode
+                  ? `Briefly introduce the movie and share what you thought! Example: ${topic.modelTopicSentence}`
+                  : `Tell readers what your whole book page is about! Example: ${topic.modelTopicSentence}`
             }
             value={draft.topicSentence}
             onChange={(e) => setField('topicSentence', e.target.value)}
@@ -483,7 +584,13 @@ export function Mission2Blueprint({
 
         {/* RULE BANNER */}
         <div className="rule-banner">
-          {movieMode ? (
+          {designMode ? (
+            <>
+              <strong>🏠 THE ROOM ZONE + SENSORY ZOOM-IN RULE:</strong> Great designers guide readers
+              through <strong>3 special zones</strong> — and after EVERY feature, they{' '}
+              <strong>ZOOM IN</strong> with vivid colors, cozy textures, or WHY Bun Bun will love it!
+            </>
+          ) : movieMode ? (
             <>
               <strong>🎬 THE OPINION + STORY EVIDENCE RULE:</strong> Great movie critics never just
               say "it was cool" — after EVERY opinion or favorite moment, they{' '}
@@ -603,9 +710,11 @@ export function Mission2Blueprint({
         <section className="blueprint-block block-finale">
           <div className="block-title-row">
             <h3>
-              {movieMode
-                ? '7. Final Verdict & Star Rating Recommendation'
-                : '7. Grand Finale Wrap-Up Sentence'}
+              {designMode
+                ? "7. Grand Tour Finale (Welcome Home, Bun Bun!)"
+                : movieMode
+                  ? '7. Final Verdict & Star Rating Recommendation'
+                  : '7. Grand Finale Wrap-Up Sentence'}
             </h3>
             <span className={`block-status ${draft.closingSentence.trim() ? 'status-done' : ''}`}>
               {draft.closingSentence.trim() ? '✅ Strong Ending!' : '🎬 Finale'}
@@ -632,9 +741,11 @@ export function Mission2Blueprint({
               rows={2}
               maxLength={450}
               placeholder={
-                movieMode
-                  ? 'Give Hexed your star rating (out of 5) and tell readers who would enjoy this movie!'
-                  : 'Leave your reader amazed and thinking about your topic!'
+                designMode
+                  ? "Sum up why Bun Bun will feel right at home in this custom miniature room!"
+                  : movieMode
+                    ? 'Give Hexed your star rating (out of 5) and tell readers who would enjoy this movie!'
+                    : 'Leave your reader amazed and thinking about your topic!'
               }
               value={draft.closingSentence}
               onChange={(e) => setField('closingSentence', e.target.value)}
@@ -694,14 +805,24 @@ export function Mission2Blueprint({
                 {topic.emoji}
               </span>
               <div>
-                <div className="mini-kicker">{movieMode ? 'STORY & REVIEW GUIDE' : 'FACT PACK'}</div>
+                <div className="mini-kicker">
+                  {designMode
+                    ? "BUN BUN'S DESIGN BRIEF"
+                    : movieMode
+                      ? 'STORY & REVIEW GUIDE'
+                      : 'FACT PACK'}
+                </div>
                 <h3>{topic.title}</h3>
               </div>
             </div>
 
             <div className="fact-photo-section">
               <div className="mini-kicker">
-                {movieMode ? '🎬 STORY SCENES (TAP TO ZOOM)' : '📸 FIELD PHOTOS (TAP TO ZOOM)'}
+                {designMode
+                  ? '📸 BUN BUN & ROOM INSPIRATION (TAP TO ZOOM)'
+                  : movieMode
+                    ? '🎬 STORY SCENES (TAP TO ZOOM)'
+                    : '📸 FIELD PHOTOS (TAP TO ZOOM)'}
               </div>
               <div className="fact-photo-grid">
                 {factPhotos.map((img, idx) => (
@@ -725,7 +846,12 @@ export function Mission2Blueprint({
             </div>
 
             <p className="fact-sidebar-note">
-              {movieMode ? (
+              {designMode ? (
+                <>
+                  Use these <strong>design sparks</strong> to imagine &amp; describe every cozy
+                  corner of Bun Bun&apos;s room!
+                </>
+              ) : movieMode ? (
                 <>
                   Use these <strong>story reminders</strong> to spark your own movie review and
                   opinions!
@@ -744,7 +870,11 @@ export function Mission2Blueprint({
             </ol>
             <div className="vocab-box">
               <div className="mini-kicker">
-                {movieMode ? '🌟 MOVIE CRITIC WORDS' : '🌟 EXPLORER VOCABULARY'}
+                {designMode
+                  ? '🌟 INTERIOR DESIGNER WORDS'
+                  : movieMode
+                    ? '🌟 MOVIE CRITIC WORDS'
+                    : '🌟 EXPLORER VOCABULARY'}
               </div>
               <div className="vocab-chips">
                 {topic.vocab.map((word) => (

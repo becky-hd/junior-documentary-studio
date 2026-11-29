@@ -144,6 +144,24 @@ export const SEED_TOPICS = [
     modelHook: 'WHOOSH! One burst of wild magic blasts a girl and her mom out of ordinary Ohio and straight into a glowing witch realm!',
     modelTopicSentence: "In Disney's new animated movie Hexed, Billie and her cautious mom Alice go on a magical adventure full of surprises, laughs, and heart.",
   },
+  {
+    topicId: 'bun-bun-room',
+    title: "Designing Bun Bun's Dream Room",
+    emoji: '🐰',
+    category: 'Room Design',
+    theme: 'cozy',
+    hookFact: 'Bun Bun—your sunny yellow 3D-printed bunny in a cozy hoodie and fuzzy crown—is ready for a custom miniature bedroom makeover!',
+    facts: [
+      "Design for Bun Bun's personality: sunny yellow knit-textured 3D-printed bunny wearing a cozy cream hoodie and a fuzzy teal-and-orange ear crown!",
+      'Plan a snug sleeping nook: what kind of miniature bed, blankets, pillows, and warm fairy lights would make Bun Bun feel cozy at night?',
+      "Create a craft & hangout zone: add spots for Bun Bun's tiny handmade sky-and-grass painting, mini paper notebook, clay tablet, and red googly-eyed pom-pom buddy!",
+      'Think like a real maker: which furniture pieces can be crafted from cardboard, fabric, and clay—or even 3D-printed in bright colors?',
+    ],
+    vocab: ['miniature', 'cozy', 'handcrafted', 'whimsical', 'snug', 'vibrant', 'organized'],
+    modelTitle: "Welcome to Bun Bun's Sunny Miniature Loft!",
+    modelHook: 'TA-DA! One ordinary wooden shelf just transformed into the coziest miniature dream bedroom for a sunny yellow 3D-printed bunny!',
+    modelTopicSentence: 'I designed a whimsical, handcrafted room for Bun Bun that blends snug sleeping spots, tiny art displays, and fun hangout corners.',
+  },
 ];
 
 export const SEED_WARMUPS = [
@@ -186,6 +204,14 @@ export const SEED_WARMUPS = [
     realFact: "In Hexed, Billie's hidden flying powers break free from her magic-blocking bracelet, blasting her and her mom into Hexe alongside a sarcastic green three-eyed cat!",
     hintPowerup: "Try starting with a Sound Effect like 'WHOOSH!' or a bold movie-critic reaction!",
     exampleCaption: 'WHOOSH! One broken bracelet launches Billie, her mom, and a sarcastic three-eyed cat into a sky-high battle for the power of flight!',
+  },
+  {
+    challengeId: 'warmup-bunbun',
+    badgeLabel: 'Room Rescue #6 🐰',
+    sleepySentence: 'Bun Bun sits on a wooden shelf with some small things.',
+    realFact: 'Bun Bun is a sunny yellow 3D-printed bunny in a cozy hoodie and fuzzy teal-and-orange crown, surrounded by handmade mini art, a tiny notebook, and a fuzzy red googly-eyed buddy!',
+    hintPowerup: "Try a vivid sensory detail (colors, textures) or 'Imagine stepping into...'!",
+    exampleCaption: 'Imagine stepping onto a sunny wooden loft where a 3D-printed yellow bunny in a snug hoodie relaxes beside handmade mini art and a cheerful red pom-pom buddy!',
   },
 ];
 

@@ -12,11 +12,9 @@ import { Mission4BookPage } from './components/Mission4BookPage';
 import { StorageGuideModal } from './components/StorageGuideModal';
 import { TopPassportBar } from './components/TopPassportBar';
 import {
-  MOVIE_TRANSITION_OPTIONS,
-  TRANSITION_OPTIONS,
   countFilledBlocks,
   createBlankDraft,
-  isMovieTopic,
+  getTransitionsForTopic,
 } from './data/writingHelpers';
 import type {
   BootstrapResponse,
@@ -129,7 +127,7 @@ export default function App() {
     if (existingForTopic) {
       setCurrentDraft(existingForTopic);
     } else {
-      const tr = isMovieTopic(picked) ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
+      const tr = getTransitionsForTopic(picked);
       setCurrentDraft({
         ...createBlankDraft(topicId, profile?.studentId || ''),
         t1: tr.t1[0],

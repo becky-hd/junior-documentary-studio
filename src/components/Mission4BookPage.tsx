@@ -1,12 +1,13 @@
 import type { StudentProfile, TopicItem, WritingDraft } from '../types';
 import {
   CHECKLIST_LABELS,
+  DESIGN_CHECKLIST_LABELS,
   MOVIE_CHECKLIST_LABELS,
   STICKER_PALETTE,
   assembleParagraphs,
   computeAuthorRank,
   countDraftWords,
-  isMovieTopic,
+  getTopicGenre,
 } from '../data/writingHelpers';
 
 interface Mission4BookPageProps {
@@ -39,8 +40,14 @@ export function Mission4BookPage({
   const assembled = assembleParagraphs(draft);
   const wordCount = countDraftWords(draft);
   const rank = computeAuthorRank(draft.checklist);
-  const movieMode = isMovieTopic(topic);
-  const activeChecklist = movieMode ? MOVIE_CHECKLIST_LABELS : CHECKLIST_LABELS;
+  const genre = getTopicGenre(topic);
+  const movieMode = genre === 'movie';
+  const designMode = genre === 'design';
+  const activeChecklist = designMode
+    ? DESIGN_CHECKLIST_LABELS
+    : movieMode
+      ? MOVIE_CHECKLIST_LABELS
+      : CHECKLIST_LABELS;
 
   const factBlocksFilled = [
     draft.fact1,
@@ -113,9 +120,11 @@ export function Mission4BookPage({
       <article className="magazine-page">
         <div className="magazine-masthead">
           <span>
-            {movieMode
-              ? 'WILDPAGES MOVIE CRITIC • SPECIAL REVIEW EDITION'
-              : 'NATIONAL KID-GEOGRAPHIC • SPECIAL EDITION'}
+            {designMode
+              ? 'WILDPAGES TINY HOME DESIGNER • SPECIAL EDITION'
+              : movieMode
+                ? 'WILDPAGES MOVIE CRITIC • SPECIAL REVIEW EDITION'
+                : 'NATIONAL KID-GEOGRAPHIC • SPECIAL EDITION'}
           </span>
           <span>
             {topic.emoji} {topic.category.toUpperCase()}
@@ -125,9 +134,11 @@ export function Mission4BookPage({
         <div className="magazine-title-block">
           <h2 className="magazine-headline">
             {draft.catchyTitle.trim() ||
-              (movieMode
-                ? '✨ Your Catchy Movie Review Title Will Appear Here!'
-                : '✨ Your Catchy Documentary Title Will Appear Here!')}
+              (designMode
+                ? "✨ Your Bun Bun Room Makeover Title Will Appear Here!"
+                : movieMode
+                  ? '✨ Your Catchy Movie Review Title Will Appear Here!'
+                  : '✨ Your Catchy Documentary Title Will Appear Here!')}
           </h2>
           <p className="magazine-byline">
             Written by <strong>{profile?.authorName || 'Junior Explorer'}</strong> (
@@ -167,17 +178,29 @@ export function Mission4BookPage({
             {/* DID YOU KNOW CALLOUT */}
             <div className="did-you-know-card">
               <div className="dyk-header">
-                {movieMode ? '⭐ MY STAR RATING & FAVORITE QUOTE' : '🤯 DID YOU KNOW?'}
+                {designMode
+                  ? '📐 MY CRAFT & 3D-PRINT SUPPLY LIST'
+                  : movieMode
+                    ? '⭐ MY STAR RATING & FAVORITE QUOTE'
+                    : '🤯 DID YOU KNOW?'}
               </div>
               <textarea
-                aria-label={movieMode ? 'Star Rating and Favorite Quote' : 'Bonus Fun Fact'}
+                aria-label={
+                  designMode
+                    ? 'Craft and 3D-Print Supply List'
+                    : movieMode
+                      ? 'Star Rating and Favorite Quote'
+                      : 'Bonus Fun Fact'
+                }
                 className="sidebar-textarea"
                 rows={3}
                 maxLength={350}
                 placeholder={
-                  movieMode
-                    ? 'Write your star rating (e.g. ⭐⭐⭐⭐⭐) and a favorite line or scene from Hexed!'
-                    : 'Write 1 bonus jaw-dropping fun fact for your magazine sidebar!'
+                  designMode
+                    ? "List real craft or 3D-print supplies to build Bun Bun's room (cardboard, felt, fairy lights, clay...)"
+                    : movieMode
+                      ? 'Write your star rating (e.g. ⭐⭐⭐⭐⭐) and a favorite line or scene from Hexed!'
+                      : 'Write 1 bonus jaw-dropping fun fact for your magazine sidebar!'
                 }
                 value={draft.bonusFact}
                 onChange={(e) =>

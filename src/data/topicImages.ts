@@ -146,4 +146,24 @@ export const TOPIC_FACT_IMAGES: Record<string, FactImageItem[]> = {
       factBadge: 'Visuals',
     },
   ],
+  'bun-bun-room': [
+    {
+      src: '/images/bun-bun-room/fact1.jpg',
+      alt: 'Bun Bun, a sunny yellow knit-textured 3D-printed bunny wearing a cozy cream hoodie and fuzzy teal-and-orange crown beside handmade mini art and a red pom-pom buddy',
+      caption: 'Meet Bun Bun! (3D-printed star)',
+      factBadge: 'Client 🐰',
+    },
+    {
+      src: '/images/bun-bun-room/fact2.jpg',
+      alt: 'Cozy miniature wooden bedroom nook with a pastel patchwork bed, teal and orange pillows, fairy lights, and tiny sky-and-grass painting',
+      caption: 'Snug sleeping nook idea',
+      factBadge: 'Zone #1',
+    },
+    {
+      src: '/images/bun-bun-room/fact3.jpg',
+      alt: 'Miniature craft desk with a tiny white notebook, lilac clay tablet, bookshelf, and soft cushion for a fuzzy red googly-eyed pom-pom buddy',
+      caption: 'Craft desk & buddy hangout',
+      factBadge: 'Zone #2–3',
+    },
+  ],
 };
