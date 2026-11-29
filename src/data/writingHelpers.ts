@@ -49,6 +49,21 @@ export const TRANSITION_OPTIONS = {
   tEnd: ['Without a doubt,', 'In conclusion,', 'Clearly,', 'All in all,', 'Next time you explore nature,'],
 };
 
+export const MOVIE_TRANSITION_OPTIONS = {
+  t1: ['First, my favorite part was', 'To begin, the character who stood out most was', 'Right away, I loved', 'One unforgettable scene is'],
+  tz1: ['For example, when', 'I loved this moment because', 'That scene made me', 'You can really see how'],
+  t2: ['In addition, the story gets super exciting when', 'Another big part of the adventure is', 'Surprisingly, the movie reveals a secret about', 'What kept me hooked was'],
+  tz2: ['This happens because', 'Because of this,', 'At first it seemed one way, but then', 'It showed how'],
+  t3: ['Best of all, the magic and humor', 'Finally, what made this movie special was', 'Even though some parts felt familiar,', 'Another detail I noticed was'],
+  tz3: ['For instance,', 'This shows that', 'It reminds me that', 'My favorite lesson was that'],
+  tEnd: ['All in all, I give Hexed', 'Without a doubt,', 'If you love magical adventures,', 'In conclusion, I recommend Hexed because'],
+};
+
+export function isMovieTopic(topic?: { topicId?: string; category?: string } | null): boolean {
+  if (!topic) return false;
+  return topic.topicId === 'movie-hexed' || (topic.category || '').toLowerCase().includes('movie');
+}
+
 export const MODEL_MIMIC_OCTOPUS = {
   catchyTitle: "The Ocean's Greatest Shape-Shifter",
   hookSentence: 'WHOOSH! In a single second, one clever sea creature just transformed into a striped venomous sea snake!',
@@ -61,6 +76,30 @@ export const MODEL_MIMIC_OCTOPUS = {
   zoom3: 'This shows that its disguises worked so well it hid from human explorers for thousands of years!',
   closingSentence: 'Without a doubt, the mimic octopus proves that nature is full of brilliant actors waiting to be discovered.',
 };
+
+export const MODEL_HEXED_REVIEW = {
+  catchyTitle: 'Flying High Through Secrets and Spells in Hexed!',
+  hookSentence: 'WHOOSH! One burst of wild magic blasts a girl and her mom out of ordinary Ohio and straight into a glowing witch realm!',
+  topicSentence: "In Disney's new animated movie Hexed, Billie and her cautious mom Alice go on a magical adventure full of surprises, laughs, and heart.",
+  fact1: 'First, the character who stood out most was Beef Roger Crummchuk, a sarcastic green cat with three eyes!',
+  zoom1: 'I loved this moment because his goofy jokes made even the scariest chases through Hexe feel hilarious.',
+  fact2: 'Surprisingly, the movie reveals a secret about why Alice made Billie wear a magic-blocking bracelet.',
+  zoom2: 'It showed how Alice was actually trying to protect Billie from Queen Celeste, who had stolen Alice’s own flying magic years ago!',
+  fact3: 'Best of all, the magic and teamwork at the Haven Harvest Moon made the ending feel truly special.',
+  zoom3: 'This shows that true power is meant to be shared with everyone instead of kept by one selfish ruler.',
+  closingSentence: 'All in all, I give Hexed 4.5 out of 5 stars—if you love mother-daughter teamwork and dazzling spells, go watch it!',
+};
+
+export const MOVIE_CHECKLIST_LABELS = [
+  'My movie review title makes a reader want to know what I thought.',
+  'I started with an exciting Hook sentence (no boring question!).',
+  'I introduced Hexed AND shared my big opinion about the movie.',
+  'I shared 3 story moments or opinions AND zoomed in with movie examples.',
+  'I used smooth Transition Words to connect my ideas.',
+  'I ended with my final verdict, star rating, or recommendation.',
+  'I checked CAPITAL letters at the start and . ? ! at the end.',
+  'I upgraded at least 2 sleepy words using the Word Vault!',
+];
 
 export const STICKER_PALETTE = ['🐙', '🪼', '🌋', '🪴', '🏺', '🐻', '🚀', '✨', '🔮', '🐱', '🎬', '⭐'];
 

@@ -3,12 +3,15 @@ import type { TopicItem, WordVaultItem, WritingDraft } from '../types';
 import { TOPIC_FACT_IMAGES, type FactImageItem } from '../data/topicImages';
 import {
   HOOK_SUPERPOWERS,
+  MODEL_HEXED_REVIEW,
   MODEL_MIMIC_OCTOPUS,
+  MOVIE_TRANSITION_OPTIONS,
   TRANSITION_OPTIONS,
   assembleParagraphs,
   countDraftWords,
   countFilledBlocks,
   detectSleepyWords,
+  isMovieTopic,
   replaceSleepyWord,
 } from '../data/writingHelpers';
 
@@ -33,11 +36,25 @@ const TITLE_STARTERS = [
   'Inside the World of ',
 ];
 
+const MOVIE_TITLE_STARTERS = [
+  'My Review of ',
+  'Magic & Courage in ',
+  'Why You Should Watch ',
+  'Flying High in ',
+];
+
 const TOPIC_STARTERS = [
   'Meet the amazing ',
   'Get ready to explore ',
   'Scientists have discovered that ',
   'One of the most fascinating wonders in nature is ',
+];
+
+const MOVIE_TOPIC_STARTERS = [
+  "In Disney's new movie Hexed, ",
+  'Hexed is a magical adventure about ',
+  'After watching Hexed, I think ',
+  'From start to finish, Hexed tells the story of ',
 ];
 
 interface SleepyHelperProps {
@@ -90,6 +107,11 @@ export function Mission2Blueprint({
   const [showFactPack, setShowFactPack] = useState(true);
   const [zoomedPhoto, setZoomedPhoto] = useState<FactImageItem | null>(null);
   const factPhotos = TOPIC_FACT_IMAGES[topic.topicId] || TOPIC_FACT_IMAGES['mimic-octopus'];
+  const movieMode = isMovieTopic(topic);
+  const activeModel = movieMode ? MODEL_HEXED_REVIEW : MODEL_MIMIC_OCTOPUS;
+  const activeTransitions = movieMode ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
+  const activeTitleStarters = movieMode ? MOVIE_TITLE_STARTERS : TITLE_STARTERS;
+  const activeTopicStarters = movieMode ? MOVIE_TOPIC_STARTERS : TOPIC_STARTERS;
 
   const filledBlocks = countFilledBlocks(draft);
   const wordCount = countDraftWords(draft);
@@ -97,6 +119,23 @@ export function Mission2Blueprint({
 
   function setField<K extends keyof WritingDraft>(key: K, value: WritingDraft[K]) {
     onChangeDraft((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function handleSwitchTopic(newTopicId: string) {
+    const nextTopic = topics.find((t) => t.topicId === newTopicId);
+    const nextIsMovie = isMovieTopic(nextTopic);
+    const nextTransitions = nextIsMovie ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
+    onChangeDraft((prev) => ({
+      ...prev,
+      topicId: newTopicId,
+      t1: nextTransitions.t1[0],
+      tz1: nextTransitions.tz1[0],
+      t2: nextTransitions.t2[0],
+      tz2: nextTransitions.tz2[0],
+      t3: nextTransitions.t3[0],
+      tz3: nextTransitions.tz3[0],
+      tEnd: nextTransitions.tEnd[0],
+    }));
   }
 
   function upgradeInField(
@@ -126,45 +165,95 @@ export function Mission2Blueprint({
     fKey: 'fact1' | 'fact2' | 'fact3';
     tzKey: 'tz1' | 'tz2' | 'tz3';
     zKey: 'zoom1' | 'zoom2' | 'zoom3';
+    factHeading: string;
+    zoomHeading: string;
     factPrompt: string;
     zoomPrompt: string;
     modelFact: string;
     modelZoom: string;
-  }[] = [
-    {
-      num: 1,
-      tKey: 't1',
-      fKey: 'fact1',
-      tzKey: 'tz1',
-      zKey: 'zoom1',
-      factPrompt: 'Share your first awesome real fact!',
-      zoomPrompt: 'ZOOM IN! Explain HOW it works, WHY it happens, or give an example.',
-      modelFact: MODEL_MIMIC_OCTOPUS.fact1,
-      modelZoom: MODEL_MIMIC_OCTOPUS.zoom1,
-    },
-    {
-      num: 2,
-      tKey: 't2',
-      fKey: 'fact2',
-      tzKey: 'tz2',
-      zKey: 'zoom2',
-      factPrompt: 'Share your second surprising fact!',
-      zoomPrompt: 'ZOOM IN! Paint a picture or add proof so the reader feels amazed.',
-      modelFact: MODEL_MIMIC_OCTOPUS.fact2,
-      modelZoom: MODEL_MIMIC_OCTOPUS.zoom2,
-    },
-    {
-      num: 3,
-      tKey: 't3',
-      fKey: 'fact3',
-      tzKey: 'tz3',
-      zKey: 'zoom3',
-      factPrompt: 'Share your wildest third fact!',
-      zoomPrompt: 'ZOOM IN! Tell why this fact matters or what scientists learned.',
-      modelFact: MODEL_MIMIC_OCTOPUS.fact3,
-      modelZoom: MODEL_MIMIC_OCTOPUS.zoom3,
-    },
-  ];
+  }[] = movieMode
+    ? [
+        {
+          num: 1,
+          tKey: 't1',
+          fKey: 'fact1',
+          tzKey: 'tz1',
+          zKey: 'zoom1',
+          factHeading: '4A. Favorite Character or Scene',
+          zoomHeading: '🔍 4B. Zoom-In: What Happened & Why You Loved It!',
+          factPrompt: 'Who was your favorite character (Billie, Alice, Beef the 3-eyed cat, or Queen Celeste) or favorite scene?',
+          zoomPrompt: 'ZOOM IN! Describe a specific moment that made it funny, exciting, or memorable.',
+          modelFact: activeModel.fact1,
+          modelZoom: activeModel.zoom1,
+        },
+        {
+          num: 2,
+          tKey: 't2',
+          fKey: 'fact2',
+          tzKey: 'tz2',
+          zKey: 'zoom2',
+          factHeading: '5A. The Big Adventure or Family Secret',
+          zoomHeading: '🔍 5B. Zoom-In: How Billie & Alice Changed or Grew!',
+          factPrompt: 'What big problem, magic rule, or family secret made the story exciting?',
+          zoomPrompt: 'ZOOM IN! Explain why Alice was so cautious or how the mother-daughter team worked together.',
+          modelFact: activeModel.fact2,
+          modelZoom: activeModel.zoom2,
+        },
+        {
+          num: 3,
+          tKey: 't3',
+          fKey: 'fact3',
+          tzKey: 'tz3',
+          zKey: 'zoom3',
+          factHeading: '6A. Magic, Visuals, or Your Honest Opinion',
+          zoomHeading: '🔍 6B. Zoom-In: One Detail or Lesson That Stuck With You!',
+          factPrompt: 'What stood out about the animation, the world of Hexe, or anything you wished was different?',
+          zoomPrompt: 'ZOOM IN! Share one specific scene or message from the movie that proved your point.',
+          modelFact: activeModel.fact3,
+          modelZoom: activeModel.zoom3,
+        },
+      ]
+    : [
+        {
+          num: 1,
+          tKey: 't1',
+          fKey: 'fact1',
+          tzKey: 'tz1',
+          zKey: 'zoom1',
+          factHeading: '4A. Real Fact #1',
+          zoomHeading: '🔍 4B. Zoom-In Detail #1',
+          factPrompt: 'Share your first awesome real fact!',
+          zoomPrompt: 'ZOOM IN! Explain HOW it works, WHY it happens, or give an example.',
+          modelFact: activeModel.fact1,
+          modelZoom: activeModel.zoom1,
+        },
+        {
+          num: 2,
+          tKey: 't2',
+          fKey: 'fact2',
+          tzKey: 'tz2',
+          zKey: 'zoom2',
+          factHeading: '5A. Real Fact #2',
+          zoomHeading: '🔍 5B. Zoom-In Detail #2',
+          factPrompt: 'Share your second surprising fact!',
+          zoomPrompt: 'ZOOM IN! Paint a picture or add proof so the reader feels amazed.',
+          modelFact: activeModel.fact2,
+          modelZoom: activeModel.zoom2,
+        },
+        {
+          num: 3,
+          tKey: 't3',
+          fKey: 'fact3',
+          tzKey: 'tz3',
+          zKey: 'zoom3',
+          factHeading: '6A. Real Fact #3',
+          zoomHeading: '🔍 6B. Zoom-In Detail #3',
+          factPrompt: 'Share your wildest third fact!',
+          zoomPrompt: 'ZOOM IN! Tell why this fact matters or what scientists learned.',
+          modelFact: activeModel.fact3,
+          modelZoom: activeModel.zoom3,
+        },
+      ];
 
   return (
     <div className="blueprint-layout">
@@ -173,21 +262,25 @@ export function Mission2Blueprint({
         <section className="journal-card card-blue">
           <div className="card-header-row">
             <div>
-              <span className="step-badge badge-blue">MISSION 2 • STRUCTURED WRITING LAB</span>
+              <span className="step-badge badge-blue">
+                {movieMode ? 'MISSION 2 • MOVIE REVIEW & STORY LAB' : 'MISSION 2 • STRUCTURED WRITING LAB'}
+              </span>
               <h2 className="section-title">
-                {topic.emoji} Documentary Blueprint: {topic.title}
+                {topic.emoji} {movieMode ? 'Movie Review Blueprint:' : 'Documentary Blueprint:'}{' '}
+                {topic.title}
               </h2>
               <p className="section-sub">
-                Build your nonfiction page one structured block at a time. Every box you fill
-                magically builds your published book page!
+                {movieMode
+                  ? 'Share your thoughts, favorite moments, and big takeaway from the movie—one structured block at a time!'
+                  : 'Build your nonfiction page one structured block at a time. Every box you fill magically builds your published book page!'}
               </p>
             </div>
             <div className="blueprint-controls">
               <select
-                aria-label="Switch Documentary Topic"
+                aria-label="Switch Writing Topic"
                 className="select-input select-compact"
                 value={draft.topicId}
-                onChange={(e) => setField('topicId', e.target.value)}
+                onChange={(e) => handleSwitchTopic(e.target.value)}
               >
                 {topics.map((t) => (
                   <option key={t.topicId} value={t.topicId}>
@@ -207,7 +300,13 @@ export function Mission2Blueprint({
                 className="btn-secondary"
                 onClick={() => setShowFactPack((v) => !v)}
               >
-                {showFactPack ? '🔎 Hide Facts' : '🔎 Show Facts'}
+                {showFactPack
+                  ? movieMode
+                    ? '🎬 Hide Guide'
+                    : '🔎 Hide Facts'
+                  : movieMode
+                    ? '🎬 Show Guide'
+                    : '🔎 Show Facts'}
               </button>
             </div>
           </div>
@@ -247,19 +346,21 @@ export function Mission2Blueprint({
         {/* BLOCK 1: TITLE */}
         <section className="blueprint-block block-intro">
           <div className="block-title-row">
-            <h3>1. Catchy Documentary Title</h3>
+            <h3>{movieMode ? '1. Catchy Movie Review Headline' : '1. Catchy Documentary Title'}</h3>
             <span className={`block-status ${draft.catchyTitle.trim() ? 'status-done' : ''}`}>
               {draft.catchyTitle.trim() ? '✅ Ready' : '✏️ Waiting'}
             </span>
           </div>
           <div className="sparkle-chip-row">
             <span className="chip-helper-label">Title ideas:</span>
-            {TITLE_STARTERS.map((st) => (
+            {activeTitleStarters.map((st) => (
               <button
                 key={st}
                 type="button"
                 className="starter-pill"
-                onClick={() => setField('catchyTitle', `${st}${topic.title}`)}
+                onClick={() =>
+                  setField('catchyTitle', movieMode ? `${st}Hexed` : `${st}${topic.title}`)
+                }
               >
                 + {st}...
               </button>
@@ -280,7 +381,7 @@ export function Mission2Blueprint({
           />
           {showModel && (
             <p className="model-note">
-              <strong>📘 Model Example:</strong> {MODEL_MIMIC_OCTOPUS.catchyTitle}
+              <strong>📘 Model Example:</strong> {activeModel.catchyTitle}
             </p>
           )}
         </section>
@@ -326,7 +427,7 @@ export function Mission2Blueprint({
           />
           {showModel && (
             <p className="model-note">
-              <strong>📘 Model Example:</strong> {MODEL_MIMIC_OCTOPUS.hookSentence}
+              <strong>📘 Model Example:</strong> {activeModel.hookSentence}
             </p>
           )}
         </section>
@@ -334,14 +435,18 @@ export function Mission2Blueprint({
         {/* BLOCK 3: TOPIC SENTENCE */}
         <section className="blueprint-block block-intro">
           <div className="block-title-row">
-            <h3>3. Topic Sentence (State Your Big Idea!)</h3>
+            <h3>
+              {movieMode
+                ? '3. Story Setup & Your Big Opinion'
+                : '3. Topic Sentence (State Your Big Idea!)'}
+            </h3>
             <span className={`block-status ${draft.topicSentence.trim() ? 'status-done' : ''}`}>
               {draft.topicSentence.trim() ? '✅ Ready' : '✏️ Waiting'}
             </span>
           </div>
           <div className="sparkle-chip-row">
             <span className="chip-helper-label">Sentence starters:</span>
-            {TOPIC_STARTERS.map((st) => (
+            {activeTopicStarters.map((st) => (
               <button
                 key={st}
                 type="button"
@@ -356,7 +461,11 @@ export function Mission2Blueprint({
             className="textarea-input input-writing"
             rows={2}
             maxLength={450}
-            placeholder={`Tell readers what your whole book page is about! Example: ${topic.modelTopicSentence}`}
+            placeholder={
+              movieMode
+                ? `Briefly introduce the movie and share what you thought! Example: ${topic.modelTopicSentence}`
+                : `Tell readers what your whole book page is about! Example: ${topic.modelTopicSentence}`
+            }
             value={draft.topicSentence}
             onChange={(e) => setField('topicSentence', e.target.value)}
           />
@@ -367,38 +476,56 @@ export function Mission2Blueprint({
           />
           {showModel && (
             <p className="model-note">
-              <strong>📘 Model Example:</strong> {MODEL_MIMIC_OCTOPUS.topicSentence}
+              <strong>📘 Model Example:</strong> {activeModel.topicSentence}
             </p>
           )}
         </section>
 
-        {/* FACT + ZOOM-IN RULE BANNER */}
+        {/* RULE BANNER */}
         <div className="rule-banner">
-          <strong>🔬 THE FACT + ZOOM-IN RULE:</strong> Real documentary authors never just list
-          facts — right after EVERY fact, they <strong>ZOOM IN</strong> with an example, reason, or
-          "how it works" detail!
+          {movieMode ? (
+            <>
+              <strong>🎬 THE OPINION + STORY EVIDENCE RULE:</strong> Great movie critics never just
+              say "it was cool" — after EVERY opinion or favorite moment, they{' '}
+              <strong>ZOOM IN</strong> with a specific scene, character detail, or lesson from the
+              movie!
+            </>
+          ) : (
+            <>
+              <strong>🔬 THE FACT + ZOOM-IN RULE:</strong> Real documentary authors never just list
+              facts — right after EVERY fact, they <strong>ZOOM IN</strong> with an example, reason,
+              or "how it works" detail!
+            </>
+          )}
         </div>
 
-        {/* BLOCKS 4, 5, 6: FACT + ZOOM-IN PAIRS */}
+        {/* BLOCKS 4, 5, 6: FACT/OPINION + ZOOM-IN PAIRS */}
         {factPairs.map((pair) => (
           <section key={pair.num} className="blueprint-block block-fact-pair">
             <div className="fact-subblock">
               <div className="block-title-row">
-                <h3>
-                  {pair.num + 3}A. Real Fact #{pair.num}
-                </h3>
+                <h3>{pair.factHeading}</h3>
                 <span className={`block-status ${draft[pair.fKey].trim() ? 'status-done' : ''}`}>
-                  {draft[pair.fKey].trim() ? '✅ Fact Ready' : '✏️ Fact'}
+                  {draft[pair.fKey].trim()
+                    ? movieMode
+                      ? '✅ Point Ready'
+                      : '✅ Fact Ready'
+                    : movieMode
+                      ? '🎬 Share It'
+                      : '✏️ Fact'}
                 </span>
               </div>
               <div className="transition-input-row">
                 <select
-                  aria-label={`Transition for Fact ${pair.num}`}
+                  aria-label={`Transition for block ${pair.num}`}
                   className="select-input transition-select"
                   value={draft[pair.tKey]}
                   onChange={(e) => setField(pair.tKey, e.target.value)}
                 >
-                  {TRANSITION_OPTIONS[pair.tKey].map((tr) => (
+                  {!activeTransitions[pair.tKey].includes(draft[pair.tKey]) && draft[pair.tKey] && (
+                    <option value={draft[pair.tKey]}>{draft[pair.tKey]}</option>
+                  )}
+                  {activeTransitions[pair.tKey].map((tr) => (
                     <option key={tr} value={tr}>
                       {tr}
                     </option>
@@ -420,16 +547,14 @@ export function Mission2Blueprint({
               />
               {showModel && (
                 <p className="model-note">
-                  <strong>📘 Model Fact #{pair.num}:</strong> {pair.modelFact}
+                  <strong>📘 Model #{pair.num}:</strong> {pair.modelFact}
                 </p>
               )}
             </div>
 
             <div className="zoom-subblock">
               <div className="block-title-row">
-                <h4>
-                  🔍 {pair.num + 3}B. Zoom-In Detail #{pair.num}
-                </h4>
+                <h4>{pair.zoomHeading}</h4>
                 <span className={`block-status ${draft[pair.zKey].trim() ? 'status-done' : ''}`}>
                   {draft[pair.zKey].trim() ? '✅ Zoomed In!' : '🔍 Zoom In'}
                 </span>
@@ -441,7 +566,11 @@ export function Mission2Blueprint({
                   value={draft[pair.tzKey]}
                   onChange={(e) => setField(pair.tzKey, e.target.value)}
                 >
-                  {TRANSITION_OPTIONS[pair.tzKey].map((tr) => (
+                  {!activeTransitions[pair.tzKey].includes(draft[pair.tzKey]) &&
+                    draft[pair.tzKey] && (
+                      <option value={draft[pair.tzKey]}>{draft[pair.tzKey]}</option>
+                    )}
+                  {activeTransitions[pair.tzKey].map((tr) => (
                     <option key={tr} value={tr}>
                       {tr}
                     </option>
@@ -473,7 +602,11 @@ export function Mission2Blueprint({
         {/* BLOCK 7: WRAP-UP */}
         <section className="blueprint-block block-finale">
           <div className="block-title-row">
-            <h3>7. Grand Finale Wrap-Up Sentence</h3>
+            <h3>
+              {movieMode
+                ? '7. Final Verdict & Star Rating Recommendation'
+                : '7. Grand Finale Wrap-Up Sentence'}
+            </h3>
             <span className={`block-status ${draft.closingSentence.trim() ? 'status-done' : ''}`}>
               {draft.closingSentence.trim() ? '✅ Strong Ending!' : '🎬 Finale'}
             </span>
@@ -485,7 +618,10 @@ export function Mission2Blueprint({
               value={draft.tEnd}
               onChange={(e) => setField('tEnd', e.target.value)}
             >
-              {TRANSITION_OPTIONS.tEnd.map((tr) => (
+              {!activeTransitions.tEnd.includes(draft.tEnd) && draft.tEnd && (
+                <option value={draft.tEnd}>{draft.tEnd}</option>
+              )}
+              {activeTransitions.tEnd.map((tr) => (
                 <option key={tr} value={tr}>
                   {tr}
                 </option>
@@ -495,7 +631,11 @@ export function Mission2Blueprint({
               className="textarea-input input-writing"
               rows={2}
               maxLength={450}
-              placeholder="Leave your reader amazed and thinking about your topic!"
+              placeholder={
+                movieMode
+                  ? 'Give Hexed your star rating (out of 5) and tell readers who would enjoy this movie!'
+                  : 'Leave your reader amazed and thinking about your topic!'
+              }
               value={draft.closingSentence}
               onChange={(e) => setField('closingSentence', e.target.value)}
             />
@@ -507,7 +647,7 @@ export function Mission2Blueprint({
           />
           {showModel && (
             <p className="model-note">
-              <strong>📘 Model Wrap-Up:</strong> {MODEL_MIMIC_OCTOPUS.closingSentence}
+              <strong>📘 Model Verdict:</strong> {activeModel.closingSentence}
             </p>
           )}
         </section>
@@ -554,13 +694,15 @@ export function Mission2Blueprint({
                 {topic.emoji}
               </span>
               <div>
-                <div className="mini-kicker">FACT PACK</div>
+                <div className="mini-kicker">{movieMode ? 'STORY & REVIEW GUIDE' : 'FACT PACK'}</div>
                 <h3>{topic.title}</h3>
               </div>
             </div>
 
             <div className="fact-photo-section">
-              <div className="mini-kicker">📸 FIELD PHOTOS (TAP TO ZOOM)</div>
+              <div className="mini-kicker">
+                {movieMode ? '🎬 STORY SCENES (TAP TO ZOOM)' : '📸 FIELD PHOTOS (TAP TO ZOOM)'}
+              </div>
               <div className="fact-photo-grid">
                 {factPhotos.map((img, idx) => (
                   <button
@@ -583,8 +725,17 @@ export function Mission2Blueprint({
             </div>
 
             <p className="fact-sidebar-note">
-              Read these real facts, then put them in <strong>YOUR OWN WORDS</strong> inside your
-              Blueprint!
+              {movieMode ? (
+                <>
+                  Use these <strong>story reminders</strong> to spark your own movie review and
+                  opinions!
+                </>
+              ) : (
+                <>
+                  Read these real facts, then put them in <strong>YOUR OWN WORDS</strong> inside
+                  your Blueprint!
+                </>
+              )}
             </p>
             <ol className="fact-pack-list">
               {topic.facts.map((f, idx) => (
@@ -592,7 +743,9 @@ export function Mission2Blueprint({
               ))}
             </ol>
             <div className="vocab-box">
-              <div className="mini-kicker">🌟 EXPLORER VOCABULARY</div>
+              <div className="mini-kicker">
+                {movieMode ? '🌟 MOVIE CRITIC WORDS' : '🌟 EXPLORER VOCABULARY'}
+              </div>
               <div className="vocab-chips">
                 {topic.vocab.map((word) => (
                   <span key={word} className="vocab-chip">

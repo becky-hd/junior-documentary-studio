@@ -1,10 +1,12 @@
 import type { StudentProfile, TopicItem, WritingDraft } from '../types';
 import {
   CHECKLIST_LABELS,
+  MOVIE_CHECKLIST_LABELS,
   STICKER_PALETTE,
   assembleParagraphs,
   computeAuthorRank,
   countDraftWords,
+  isMovieTopic,
 } from '../data/writingHelpers';
 
 interface Mission4BookPageProps {
@@ -37,6 +39,8 @@ export function Mission4BookPage({
   const assembled = assembleParagraphs(draft);
   const wordCount = countDraftWords(draft);
   const rank = computeAuthorRank(draft.checklist);
+  const movieMode = isMovieTopic(topic);
+  const activeChecklist = movieMode ? MOVIE_CHECKLIST_LABELS : CHECKLIST_LABELS;
 
   const factBlocksFilled = [
     draft.fact1,
@@ -108,7 +112,11 @@ export function Mission4BookPage({
       {/* PRINTABLE MAGAZINE BOOK PAGE */}
       <article className="magazine-page">
         <div className="magazine-masthead">
-          <span>NATIONAL KID-GEOGRAPHIC • SPECIAL EDITION</span>
+          <span>
+            {movieMode
+              ? 'WILDPAGES MOVIE CRITIC • SPECIAL REVIEW EDITION'
+              : 'NATIONAL KID-GEOGRAPHIC • SPECIAL EDITION'}
+          </span>
           <span>
             {topic.emoji} {topic.category.toUpperCase()}
           </span>
@@ -116,7 +124,10 @@ export function Mission4BookPage({
 
         <div className="magazine-title-block">
           <h2 className="magazine-headline">
-            {draft.catchyTitle.trim() || '✨ Your Catchy Documentary Title Will Appear Here!'}
+            {draft.catchyTitle.trim() ||
+              (movieMode
+                ? '✨ Your Catchy Movie Review Title Will Appear Here!'
+                : '✨ Your Catchy Documentary Title Will Appear Here!')}
           </h2>
           <p className="magazine-byline">
             Written by <strong>{profile?.authorName || 'Junior Explorer'}</strong> (
@@ -155,13 +166,19 @@ export function Mission4BookPage({
           <aside className="magazine-sidebar-col">
             {/* DID YOU KNOW CALLOUT */}
             <div className="did-you-know-card">
-              <div className="dyk-header">🤯 DID YOU KNOW?</div>
+              <div className="dyk-header">
+                {movieMode ? '⭐ MY STAR RATING & FAVORITE QUOTE' : '🤯 DID YOU KNOW?'}
+              </div>
               <textarea
-                aria-label="Bonus Fun Fact"
+                aria-label={movieMode ? 'Star Rating and Favorite Quote' : 'Bonus Fun Fact'}
                 className="sidebar-textarea"
                 rows={3}
                 maxLength={350}
-                placeholder="Write 1 bonus jaw-dropping fun fact for your magazine sidebar!"
+                placeholder={
+                  movieMode
+                    ? 'Write your star rating (e.g. ⭐⭐⭐⭐⭐) and a favorite line or scene from Hexed!'
+                    : 'Write 1 bonus jaw-dropping fun fact for your magazine sidebar!'
+                }
                 value={draft.bonusFact}
                 onChange={(e) =>
                   onChangeDraft((prev) => ({ ...prev, bonusFact: e.target.value }))
@@ -239,7 +256,7 @@ export function Mission4BookPage({
         </div>
 
         <ul className="checklist-list">
-          {CHECKLIST_LABELS.map((label, idx) => (
+          {activeChecklist.map((label, idx) => (
             <li key={idx} className={`checklist-item ${draft.checklist[idx] ? 'checklist-done' : ''}`}>
               <label className="checklist-label">
                 <input

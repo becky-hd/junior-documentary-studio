@@ -129,21 +129,21 @@ export const TOPIC_FACT_IMAGES: Record<string, FactImageItem[]> = {
   'movie-hexed': [
     {
       src: '/images/movie-hexed/fact1.jpg',
-      alt: 'A swirling violet-and-gold magical portal opening into an enchanted city of towers and floating lanterns',
-      caption: 'Portal to the realm of Hexe',
-      factBadge: 'Fact #1–2',
+      alt: 'A swirling violet-and-gold magical portal opening from suburbia into the enchanted witch realm of Hexe',
+      caption: 'Portal into the realm of Hexe',
+      factBadge: 'Story #1',
     },
     {
       src: '/images/movie-hexed/fact2.jpg',
-      alt: 'A whimsical fluffy cat familiar with a glowing third eye sitting beside sparkling potion bottles',
-      caption: 'Quirky three-eyed cat familiar',
-      factBadge: 'Fact #3',
+      alt: 'A whimsical fluffy three-eyed cat familiar perched beside glowing potion bottles and a brass compass',
+      caption: 'Beef, the 3-eyed cat familiar',
+      factBadge: 'Character',
     },
     {
       src: '/images/movie-hexed/fact3.jpg',
-      alt: 'An animation studio drawing desk with pencil sketches, paint palettes, and glowing spell sparkles',
-      caption: 'Behind-the-scenes animation magic',
-      factBadge: 'Fact #4',
+      alt: 'An animation artist desk covered in glowing spell sketches and paint palettes bringing magic to life',
+      caption: 'Dazzling spells & animation art',
+      factBadge: 'Visuals',
     },
   ],
 };

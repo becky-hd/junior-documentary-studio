@@ -11,7 +11,13 @@ import { Mission3Vault } from './components/Mission3Vault';
 import { Mission4BookPage } from './components/Mission4BookPage';
 import { StorageGuideModal } from './components/StorageGuideModal';
 import { TopPassportBar } from './components/TopPassportBar';
-import { countFilledBlocks, createBlankDraft } from './data/writingHelpers';
+import {
+  MOVIE_TRANSITION_OPTIONS,
+  TRANSITION_OPTIONS,
+  countFilledBlocks,
+  createBlankDraft,
+  isMovieTopic,
+} from './data/writingHelpers';
 import type {
   BootstrapResponse,
   MissionTab,
@@ -118,7 +124,23 @@ export default function App() {
   }
 
   function handleSelectTopicAndStart(topicId: string) {
-    setCurrentDraft((prev) => ({ ...prev, topicId }));
+    const picked = data?.topics.find((t) => t.topicId === topicId);
+    const existingForTopic = savedDrafts.find((d) => d.topicId === topicId);
+    if (existingForTopic) {
+      setCurrentDraft(existingForTopic);
+    } else {
+      const tr = isMovieTopic(picked) ? MOVIE_TRANSITION_OPTIONS : TRANSITION_OPTIONS;
+      setCurrentDraft({
+        ...createBlankDraft(topicId, profile?.studentId || ''),
+        t1: tr.t1[0],
+        tz1: tr.tz1[0],
+        t2: tr.t2[0],
+        tz2: tr.tz2[0],
+        t3: tr.t3[0],
+        tz3: tr.tz3[0],
+        tEnd: tr.tEnd[0],
+      });
+    }
     setSaveStatus('');
     setActiveTab('blueprint');
     window.scrollTo({ top: 0, behavior: 'smooth' });
