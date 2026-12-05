@@ -627,9 +627,6 @@ export function Mission2Blueprint({
               </div>
               <div className="transition-input-stack">
                 <div className="prefix-picker-row">
-                  <label className="prefix-picker-label" htmlFor={`prefix-${pair.tKey}`}>
-                    Optional starter:
-                  </label>
                   <select
                     id={`prefix-${pair.tKey}`}
                     aria-label={`Optional starter for block ${pair.num}`}
@@ -678,9 +675,6 @@ export function Mission2Blueprint({
               </div>
               <div className="transition-input-stack">
                 <div className="prefix-picker-row">
-                  <label className="prefix-picker-label" htmlFor={`prefix-${pair.tzKey}`}>
-                    Optional starter:
-                  </label>
                   <select
                     id={`prefix-${pair.tzKey}`}
                     aria-label={`Optional starter for Zoom-In ${pair.num}`}
@@ -739,9 +733,6 @@ export function Mission2Blueprint({
           </div>
           <div className="transition-input-stack">
             <div className="prefix-picker-row">
-              <label className="prefix-picker-label" htmlFor="prefix-tEnd">
-                Optional starter:
-              </label>
               <select
                 id="prefix-tEnd"
                 aria-label="Optional Closing Starter"
