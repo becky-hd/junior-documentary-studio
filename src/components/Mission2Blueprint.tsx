@@ -25,6 +25,7 @@ interface Mission2BlueprintProps {
   saveStatus: string;
   onChangeDraft: (updater: (prev: WritingDraft) => WritingDraft) => void;
   onLoadDraft: (draft: WritingDraft) => void;
+  onStartNewBook: () => void;
   onSaveDraft: () => Promise<void>;
   onGoPublish: () => void;
 }
@@ -114,6 +115,7 @@ export function Mission2Blueprint({
   saveStatus,
   onChangeDraft,
   onLoadDraft,
+  onStartNewBook,
   onSaveDraft,
   onGoPublish,
 }: Mission2BlueprintProps) {
@@ -412,17 +414,23 @@ export function Mission2Blueprint({
 
           {savedDrafts.length > 0 && (
             <div className="saved-drafts-strip">
-              <span className="chip-helper-label">📚 Saved Books:</span>
-              {savedDrafts.map((item) => (
-                <button
-                  key={item.draftId}
-                  type="button"
-                  className={`starter-pill ${item.draftId === draft.draftId ? 'saved-pill-active' : ''}`}
-                  onClick={() => onLoadDraft(item)}
-                >
-                  📘 {item.catchyTitle || 'Untitled'} ({item.wordCount}w)
-                </button>
-              ))}
+              <span className="chip-helper-label">📚 Switch Saved Book:</span>
+              {savedDrafts.map((item) => {
+                const matchedTopic = topics.find((t) => t.topicId === item.topicId);
+                return (
+                  <button
+                    key={item.draftId}
+                    type="button"
+                    className={`starter-pill ${item.draftId === draft.draftId ? 'saved-pill-active' : ''}`}
+                    onClick={() => onLoadDraft(item)}
+                  >
+                    {matchedTopic?.emoji || '📘'} {item.catchyTitle || matchedTopic?.title || 'Untitled'} ({item.wordCount}w)
+                  </button>
+                );
+              })}
+              <button type="button" className="starter-pill" onClick={onStartNewBook}>
+                ✨ + New Book
+              </button>
             </div>
           )}
         </section>

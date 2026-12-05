@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import type { StudentProfile, TopicItem, WarmupChallenge, WarmupSubmission } from '../types';
+import type {
+  StudentProfile,
+  TopicItem,
+  WarmupChallenge,
+  WarmupSubmission,
+  WritingDraft,
+} from '../types';
 import { AVATAR_OPTIONS, EXPLORER_TITLES } from '../data/writingHelpers';
 
 interface Mission1HookProps {
@@ -8,7 +14,8 @@ interface Mission1HookProps {
   warmups: WarmupChallenge[];
   submissions: WarmupSubmission[];
   selectedTopicId: string;
-  savedDraftCount: number;
+  savedDrafts: WritingDraft[];
+  activeDraftId: string;
   onSaveProfile: (input: {
     authorName: string;
     explorerTitle: string;
@@ -17,7 +24,7 @@ interface Mission1HookProps {
   }) => Promise<{ restored: boolean; draftCount: number }>;
   onSaveWarmup: (challengeId: string, captionText: string) => Promise<void>;
   onSelectTopicAndStart: (topicId: string) => void;
-  onOpenSavedDraft: () => void;
+  onOpenSavedDraft: (draft: WritingDraft) => void;
 }
 
 const SPARKLE_CHIPS = ['Whoa! ', 'Believe it or not, ', 'SNAP! ', 'Did you know '];
@@ -28,7 +35,8 @@ export function Mission1Hook({
   warmups,
   submissions,
   selectedTopicId,
-  savedDraftCount,
+  savedDrafts,
+  activeDraftId,
   onSaveProfile,
   onSaveWarmup,
   onSelectTopicAndStart,
@@ -39,6 +47,7 @@ export function Mission1Hook({
   const [avatarEmoji, setAvatarEmoji] = useState(profile?.avatarEmoji || AVATAR_OPTIONS[0].emoji);
   const [savingPass, setSavingPass] = useState(false);
   const [passMessage, setPassMessage] = useState('');
+  const [showSavedPicker, setShowSavedPicker] = useState(true);
 
   const [activeWarmupIdx, setActiveWarmupIdx] = useState(0);
   const currentWarmup = warmups[activeWarmupIdx] || warmups[0];
@@ -209,14 +218,65 @@ export function Mission1Hook({
                   ? '✨ Open / Switch Press Pass'
                   : '🪪 Print My Press Pass (+10 ⭐)'}
             </button>
-            {savedDraftCount > 0 && (
-              <button type="button" className="btn-primary btn-gold" onClick={onOpenSavedDraft}>
-                📚 Open My Saved Book ({savedDraftCount}) →
+            {savedDrafts.length === 1 && (
+              <button
+                type="button"
+                className="btn-primary btn-gold"
+                onClick={() => onOpenSavedDraft(savedDrafts[0])}
+              >
+                📚 Open My Saved Book →
+              </button>
+            )}
+            {savedDrafts.length > 1 && (
+              <button
+                type="button"
+                className="btn-primary btn-gold"
+                onClick={() => setShowSavedPicker((v) => !v)}
+              >
+                📚 {showSavedPicker ? 'Hide Saved Books' : `Switch Saved Books (${savedDrafts.length}) ▾`}
               </button>
             )}
             {passMessage && <span className="inline-feedback">{passMessage}</span>}
           </div>
         </form>
+
+        {savedDrafts.length > 1 && showSavedPicker && (
+          <div className="saved-books-drawer">
+            <div className="mini-kicker">
+              📚 MY SAVED BOOKS ({savedDrafts.length}) — TAP ANY BOOK TO CONTINUE WRITING
+            </div>
+            <div className="saved-books-grid">
+              {savedDrafts.map((item) => {
+                const matchedTopic = topics.find((t) => t.topicId === item.topicId);
+                const isCurrent = item.draftId === activeDraftId;
+                return (
+                  <button
+                    key={item.draftId}
+                    type="button"
+                    className={`saved-book-card ${isCurrent ? 'saved-book-card-active' : ''}`}
+                    onClick={() => onOpenSavedDraft(item)}
+                  >
+                    <div className="saved-book-top">
+                      <span className="saved-book-emoji" aria-hidden="true">
+                        {matchedTopic?.emoji || '📘'}
+                      </span>
+                      <span className="saved-book-topic">
+                        {matchedTopic?.category || 'Saved Draft'}
+                      </span>
+                      {isCurrent && <span className="saved-book-current">Open</span>}
+                    </div>
+                    <strong className="saved-book-title">
+                      {item.catchyTitle || matchedTopic?.title || 'Untitled Book'}
+                    </strong>
+                    <span className="saved-book-meta">
+                      {item.wordCount} words • {item.rank}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* STEP 2: INSTANT HOOK MINI-TASK */}

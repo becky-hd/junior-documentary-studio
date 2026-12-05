@@ -206,11 +206,14 @@ export default function App() {
             warmups={data.warmups}
             submissions={submissions}
             selectedTopicId={currentDraft.topicId}
-            savedDraftCount={savedDrafts.length}
+            savedDrafts={savedDrafts}
+            activeDraftId={currentDraft.draftId}
             onSaveProfile={handleSaveProfile}
             onSaveWarmup={handleSaveWarmup}
             onSelectTopicAndStart={handleSelectTopicAndStart}
-            onOpenSavedDraft={() => {
+            onOpenSavedDraft={(draft) => {
+              setCurrentDraft(draft);
+              setSaveStatus(`📘 Opened "${draft.catchyTitle || 'Saved Book'}"!`);
               setActiveTab('blueprint');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -234,6 +237,7 @@ export default function App() {
               setCurrentDraft(d);
               setSaveStatus(`📘 Loaded "${d.catchyTitle || 'Saved Book'}"!`);
             }}
+            onStartNewBook={handleStartNewBook}
             onSaveDraft={handleSaveDraft}
             onGoPublish={() => {
               setActiveTab('publish');
