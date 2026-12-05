@@ -1139,17 +1139,39 @@ textarea {
   margin-top: 3px;
 }
 
-.transition-input-row {
+.transition-input-stack {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
+  gap: 8px;
+}
+
+.prefix-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.prefix-picker-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .transition-select {
+  width: auto;
+  max-width: 100%;
+  min-width: 240px;
+  padding: 7px 12px;
+  font-size: 0.9rem;
   background: #ffffff;
   font-weight: 700;
   color: var(--navy);
+}
+
+.textarea-input.input-writing {
+  min-height: 112px;
+  resize: vertical;
 }
 
 .rule-banner {
@@ -2105,8 +2127,8 @@ textarea {
   font-family: 'Chalkboard SE', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif;
   font-size: 1.08rem;
   line-height: 32px;
-  min-height: 98px;
-  padding: 2px 14px 4px 44px;
+  min-height: 134px;
+  padding: 4px 14px 6px 44px;
   color: #152238;
   background-color: #fffef8;
   background-image:
@@ -2124,6 +2146,7 @@ textarea {
       #a8ccf4 31px,
       #a8ccf4 32px
     );
+  background-position: 0 2px;
   background-attachment: local;
   border: 2px solid #1c2229;
   border-radius: 6px;

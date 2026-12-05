@@ -152,18 +152,9 @@ export function Mission2Blueprint({
   }
 
   function handleSwitchTopic(newTopicId: string) {
-    const nextTopic = topics.find((t) => t.topicId === newTopicId);
-    const nextTransitions = getTransitionsForTopic(nextTopic);
     onChangeDraft((prev) => ({
       ...prev,
       topicId: newTopicId,
-      t1: nextTransitions.t1[0],
-      tz1: nextTransitions.tz1[0],
-      t2: nextTransitions.t2[0],
-      tz2: nextTransitions.tz2[0],
-      t3: nextTransitions.t3[0],
-      tz3: nextTransitions.tz3[0],
-      tEnd: nextTransitions.tEnd[0],
     }));
   }
 
@@ -622,33 +613,44 @@ export function Mission2Blueprint({
                 <h3>{pair.factHeading}</h3>
                 <span className={`block-status ${draft[pair.fKey].trim() ? 'status-done' : ''}`}>
                   {draft[pair.fKey].trim()
-                    ? movieMode
-                      ? '✅ Point Ready'
-                      : '✅ Fact Ready'
-                    : movieMode
-                      ? '🎬 Share It'
-                      : '✏️ Fact'}
+                    ? designMode
+                      ? '✅ Zone Ready'
+                      : movieMode
+                        ? '✅ Point Ready'
+                        : '✅ Fact Ready'
+                    : designMode
+                      ? '🏠 Design It'
+                      : movieMode
+                        ? '🎬 Share It'
+                        : '✏️ Fact'}
                 </span>
               </div>
-              <div className="transition-input-row">
-                <select
-                  aria-label={`Transition for block ${pair.num}`}
-                  className="select-input transition-select"
-                  value={draft[pair.tKey]}
-                  onChange={(e) => setField(pair.tKey, e.target.value)}
-                >
-                  {!activeTransitions[pair.tKey].includes(draft[pair.tKey]) && draft[pair.tKey] && (
-                    <option value={draft[pair.tKey]}>{draft[pair.tKey]}</option>
-                  )}
-                  {activeTransitions[pair.tKey].map((tr) => (
-                    <option key={tr} value={tr}>
-                      {tr}
-                    </option>
-                  ))}
-                </select>
+              <div className="transition-input-stack">
+                <div className="prefix-picker-row">
+                  <label className="prefix-picker-label" htmlFor={`prefix-${pair.tKey}`}>
+                    Optional starter:
+                  </label>
+                  <select
+                    id={`prefix-${pair.tKey}`}
+                    aria-label={`Optional starter for block ${pair.num}`}
+                    className="select-input transition-select"
+                    value={draft[pair.tKey]}
+                    onChange={(e) => setField(pair.tKey, e.target.value)}
+                  >
+                    <option value="">— No starter (write my own!) —</option>
+                    {!activeTransitions[pair.tKey].includes(draft[pair.tKey]) && draft[pair.tKey] && (
+                      <option value={draft[pair.tKey]}>{draft[pair.tKey]}</option>
+                    )}
+                    {activeTransitions[pair.tKey].map((tr) => (
+                      <option key={tr} value={tr}>
+                        {tr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <textarea
                   className="textarea-input input-writing"
-                  rows={2}
+                  rows={4}
                   maxLength={450}
                   placeholder={pair.factPrompt}
                   value={draft[pair.fKey]}
@@ -674,26 +676,33 @@ export function Mission2Blueprint({
                   {draft[pair.zKey].trim() ? '✅ Zoomed In!' : '🔍 Zoom In'}
                 </span>
               </div>
-              <div className="transition-input-row">
-                <select
-                  aria-label={`Transition for Zoom-In ${pair.num}`}
-                  className="select-input transition-select"
-                  value={draft[pair.tzKey]}
-                  onChange={(e) => setField(pair.tzKey, e.target.value)}
-                >
-                  {!activeTransitions[pair.tzKey].includes(draft[pair.tzKey]) &&
-                    draft[pair.tzKey] && (
-                      <option value={draft[pair.tzKey]}>{draft[pair.tzKey]}</option>
-                    )}
-                  {activeTransitions[pair.tzKey].map((tr) => (
-                    <option key={tr} value={tr}>
-                      {tr}
-                    </option>
-                  ))}
-                </select>
+              <div className="transition-input-stack">
+                <div className="prefix-picker-row">
+                  <label className="prefix-picker-label" htmlFor={`prefix-${pair.tzKey}`}>
+                    Optional starter:
+                  </label>
+                  <select
+                    id={`prefix-${pair.tzKey}`}
+                    aria-label={`Optional starter for Zoom-In ${pair.num}`}
+                    className="select-input transition-select"
+                    value={draft[pair.tzKey]}
+                    onChange={(e) => setField(pair.tzKey, e.target.value)}
+                  >
+                    <option value="">— No starter (write my own!) —</option>
+                    {!activeTransitions[pair.tzKey].includes(draft[pair.tzKey]) &&
+                      draft[pair.tzKey] && (
+                        <option value={draft[pair.tzKey]}>{draft[pair.tzKey]}</option>
+                      )}
+                    {activeTransitions[pair.tzKey].map((tr) => (
+                      <option key={tr} value={tr}>
+                        {tr}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <textarea
                   className="textarea-input input-writing"
-                  rows={2}
+                  rows={4}
                   maxLength={450}
                   placeholder={pair.zoomPrompt}
                   value={draft[pair.zKey]}
@@ -728,25 +737,32 @@ export function Mission2Blueprint({
               {draft.closingSentence.trim() ? '✅ Strong Ending!' : '🎬 Finale'}
             </span>
           </div>
-          <div className="transition-input-row">
-            <select
-              aria-label="Closing Transition"
-              className="select-input transition-select"
-              value={draft.tEnd}
-              onChange={(e) => setField('tEnd', e.target.value)}
-            >
-              {!activeTransitions.tEnd.includes(draft.tEnd) && draft.tEnd && (
-                <option value={draft.tEnd}>{draft.tEnd}</option>
-              )}
-              {activeTransitions.tEnd.map((tr) => (
-                <option key={tr} value={tr}>
-                  {tr}
-                </option>
-              ))}
-            </select>
+          <div className="transition-input-stack">
+            <div className="prefix-picker-row">
+              <label className="prefix-picker-label" htmlFor="prefix-tEnd">
+                Optional starter:
+              </label>
+              <select
+                id="prefix-tEnd"
+                aria-label="Optional Closing Starter"
+                className="select-input transition-select"
+                value={draft.tEnd}
+                onChange={(e) => setField('tEnd', e.target.value)}
+              >
+                <option value="">— No starter (write my own!) —</option>
+                {!activeTransitions.tEnd.includes(draft.tEnd) && draft.tEnd && (
+                  <option value={draft.tEnd}>{draft.tEnd}</option>
+                )}
+                {activeTransitions.tEnd.map((tr) => (
+                  <option key={tr} value={tr}>
+                    {tr}
+                  </option>
+                ))}
+              </select>
+            </div>
             <textarea
               className="textarea-input input-writing"
-              rows={2}
+              rows={4}
               maxLength={450}
               placeholder={
                 designMode

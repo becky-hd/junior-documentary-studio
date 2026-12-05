@@ -14,7 +14,6 @@ import { TopPassportBar } from './components/TopPassportBar';
 import {
   countFilledBlocks,
   createBlankDraft,
-  getTransitionsForTopic,
 } from './data/writingHelpers';
 import type {
   BootstrapResponse,
@@ -124,22 +123,11 @@ export default function App() {
   }
 
   function handleSelectTopicAndStart(topicId: string) {
-    const picked = data?.topics.find((t) => t.topicId === topicId);
     const existingForTopic = savedDrafts.find((d) => d.topicId === topicId);
     if (existingForTopic) {
       setCurrentDraft(existingForTopic);
     } else {
-      const tr = getTransitionsForTopic(picked);
-      setCurrentDraft({
-        ...createBlankDraft(topicId, profile?.studentId || ''),
-        t1: tr.t1[0],
-        tz1: tr.tz1[0],
-        t2: tr.t2[0],
-        tz2: tr.tz2[0],
-        t3: tr.t3[0],
-        tz3: tr.tz3[0],
-        tEnd: tr.tEnd[0],
-      });
+      setCurrentDraft(createBlankDraft(topicId, profile?.studentId || ''));
     }
     setSaveStatus('');
     setActiveTab('blueprint');
