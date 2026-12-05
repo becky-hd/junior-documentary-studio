@@ -1,4 +1,5 @@
 export type MissionTab = 'hook' | 'blueprint' | 'vault' | 'publish';
+export type WritingStyle = 'wimpy' | 'explorer' | 'storybook';
 
 export interface TopicItem {
   topicId: string;

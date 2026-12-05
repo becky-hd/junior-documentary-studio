@@ -223,6 +223,43 @@ textarea {
   background: #38e54d;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.style-chooser-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 215, 94, 0.7);
+  background: rgba(255, 255, 255, 0.14);
+  padding: 2px 6px;
+}
+
+.style-chooser-select {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 6px;
+  cursor: pointer;
+  outline: none;
+}
+
+.style-chooser-select option {
+  color: var(--navy);
+  background: #ffffff;
+}
+
 .mission-nav {
   max-width: 1180px;
   margin: 0 auto;
@@ -1948,6 +1985,11 @@ textarea {
     font-size: 0.75rem;
   }
 
+  .style-chooser-select {
+    font-size: 0.75rem;
+    padding: 3px 4px;
+  }
+
   .mission-nav {
     padding: 6px 10px 8px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1997,6 +2039,248 @@ textarea {
 }
 
 /* PRINT STYLESHEET FOR PUBLISHED BOOK PAGE */
+/* =========================================================================
+   STYLE THEME: DIARY OF A WIMPY KID (Ruled Notebook & Comic Sketchbook!)
+   ========================================================================= */
+.style-wimpy {
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, transparent 36px, rgba(240, 128, 128, 0.28) 36px, rgba(240, 128, 128, 0.28) 38px, transparent 38px),
+    repeating-linear-gradient(
+      to bottom,
+      #fffef8 0px,
+      #fffef8 31px,
+      #d7e7fb 31px,
+      #d7e7fb 32px
+    );
+}
+
+.style-wimpy .blueprint-block {
+  position: relative;
+  background-color: #fffef9;
+  background-image: linear-gradient(
+    90deg,
+    transparent 34px,
+    rgba(235, 118, 130, 0.55) 34px,
+    rgba(235, 118, 130, 0.55) 36px,
+    transparent 36px
+  );
+  border: 2.5px solid #1c2229;
+  border-left: 2.5px solid #1c2229;
+  border-radius: 8px 14px 10px 16px / 12px 8px 14px 10px;
+  box-shadow: 5px 5px 0 #1c2229;
+  padding-left: 50px;
+}
+
+.style-wimpy .blueprint-block::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #edf2f7;
+  border: 2px solid #94a3b8;
+  box-shadow: 0 72px 0 #edf2f7, 0 72px 0 2px #94a3b8;
+}
+
+.style-wimpy .blueprint-block h3,
+.style-wimpy .blueprint-block h4,
+.style-wimpy .blueprint-main .section-title,
+.style-wimpy .live-preview-heading {
+  font-family: 'Chalkboard SE', 'Marker Felt', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif;
+  letter-spacing: 0.01em;
+  color: #161b22;
+}
+
+.style-wimpy .zoom-subblock {
+  background-color: #fffcf0;
+  border: 2px dashed #1c2229;
+  border-radius: 10px 6px 12px 8px;
+}
+
+/* Signature Wimpy Kid Ruled Notebook Paper Text Inputs! */
+.style-wimpy .blueprint-block .input-writing {
+  font-family: 'Chalkboard SE', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif;
+  font-size: 1.08rem;
+  line-height: 32px;
+  min-height: 98px;
+  padding: 2px 14px 4px 44px;
+  color: #152238;
+  background-color: #fffef8;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 30px,
+      rgba(235, 118, 130, 0.72) 30px,
+      rgba(235, 118, 130, 0.72) 32px,
+      transparent 32px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      #a8ccf4 31px,
+      #a8ccf4 32px
+    );
+  background-attachment: local;
+  border: 2px solid #1c2229;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgba(28, 34, 41, 0.22);
+}
+
+.style-wimpy .blueprint-block input.input-writing {
+  min-height: 44px;
+  line-height: 32px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.style-wimpy .blueprint-block .input-writing:focus {
+  border-color: #0e8a7d;
+  box-shadow: 4px 4px 0 #1c2229;
+}
+
+.style-wimpy .blueprint-block .transition-select {
+  font-family: 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif;
+  border: 2px solid #1c2229;
+  border-radius: 8px;
+  background: #fff9db;
+  box-shadow: 2px 2px 0 #1c2229;
+}
+
+.style-wimpy .rule-banner {
+  background: #fff9db;
+  border: 2.5px solid #1c2229;
+  box-shadow: 4px 4px 0 #1c2229;
+  color: #161b22;
+  font-family: 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif;
+}
+
+.style-wimpy .fact-sidebar-card,
+.style-wimpy .blueprint-main .journal-card {
+  border: 2.5px solid #1c2229;
+  box-shadow: 5px 5px 0 #1c2229;
+}
+
+.style-wimpy .live-draft-paper {
+  font-family: 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif;
+  font-size: 1.08rem;
+  line-height: 32px;
+  padding: 12px 18px 16px 50px;
+  background-color: #fffef8;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 34px,
+      rgba(235, 118, 130, 0.72) 34px,
+      rgba(235, 118, 130, 0.72) 36px,
+      transparent 36px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      #a8ccf4 31px,
+      #a8ccf4 32px
+    );
+  border: 2px solid #1c2229;
+}
+
+.style-wimpy .live-draft-paper p {
+  margin-bottom: 16px;
+}
+
+.style-wimpy .live-draft-paper p:last-child {
+  margin-bottom: 0;
+}
+
+.style-wimpy .magazine-article-col {
+  font-family: 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif;
+  line-height: 32px;
+  padding: 10px 14px 14px 44px;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 28px,
+      rgba(235, 118, 130, 0.65) 28px,
+      rgba(235, 118, 130, 0.65) 30px,
+      transparent 30px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      #b9d6f6 31px,
+      #b9d6f6 32px
+    );
+  border-radius: 10px;
+  border: 2px solid #1c2229;
+}
+
+/* =========================================================================
+   STYLE THEME: COZY STORYBOOK (Pastel Lavender & Peach Sketchpad!)
+   ========================================================================= */
+.style-storybook {
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #fce7f3 0%, #faf5ff 48%, #e0f2fe 100%);
+}
+
+.style-storybook .blueprint-block {
+  background: #ffffff;
+  border: 2px solid #d8b4fe;
+  border-left: 7px solid #a855f7;
+  border-radius: 22px;
+  box-shadow: 0 10px 26px rgba(147, 51, 234, 0.09);
+}
+
+.style-storybook .blueprint-block .input-writing {
+  background: #fdf4ff;
+  border: 2px solid #e9d5ff;
+  border-radius: 14px;
+}
+
+.style-storybook .blueprint-block .input-writing:focus {
+  background: #ffffff;
+  border-color: #a855f7;
+}
+
+.style-storybook .zoom-subblock {
+  background: #fff1f2;
+  border-color: #fecdd3;
+}
+
+@media (max-width: 640px) {
+  .style-wimpy .blueprint-block {
+    padding-left: 16px;
+    background-image: none;
+  }
+
+  .style-wimpy .blueprint-block::before {
+    display: none;
+  }
+
+  .style-wimpy .blueprint-block .input-writing {
+    padding-left: 36px;
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 24px,
+        rgba(235, 118, 130, 0.72) 24px,
+        rgba(235, 118, 130, 0.72) 26px,
+        transparent 26px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        #a8ccf4 31px,
+        #a8ccf4 32px
+      );
+  }
+}
+
 @media print {
   body {
     background: #ffffff;

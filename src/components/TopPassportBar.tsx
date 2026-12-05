@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MissionTab, StudentProfile } from '../types';
+import type { MissionTab, StudentProfile, WritingStyle } from '../types';
 
 interface TopPassportBarProps {
   activeTab: MissionTab;
@@ -7,6 +7,8 @@ interface TopPassportBarProps {
   profile: StudentProfile | null;
   storageMode: 'google-sheets-api' | 'apps-script' | 'demo-preview';
   filledBlocks: number;
+  writingStyle: WritingStyle;
+  onChangeWritingStyle: (style: WritingStyle) => void;
   onOpenStorageModal: () => void;
 }
 
@@ -29,6 +31,8 @@ export function TopPassportBar({
   profile,
   storageMode,
   filledBlocks,
+  writingStyle,
+  onChangeWritingStyle,
   onOpenStorageModal,
 }: TopPassportBarProps) {
   const isSheetConnected = storageMode !== 'demo-preview';
@@ -83,6 +87,20 @@ export function TopPassportBar({
               <strong>{profile?.totalStars || 0}</strong>
               <span className="star-label">Stars</span>
             </div>
+
+            <label className="style-chooser-pill" title="Choose Notebook & Page Style">
+              <span className="sr-only">Page Style</span>
+              <select
+                aria-label="Choose Writing Style"
+                className="style-chooser-select"
+                value={writingStyle}
+                onChange={(e) => onChangeWritingStyle(e.target.value as WritingStyle)}
+              >
+                <option value="wimpy">📓 Wimpy Kid</option>
+                <option value="explorer">🧭 Explorer</option>
+                <option value="storybook">🌸 Storybook</option>
+              </select>
+            </label>
 
             <button
               type="button"

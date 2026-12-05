@@ -22,6 +22,7 @@ import type {
   StudentProfile,
   WarmupSubmission,
   WritingDraft,
+  WritingStyle,
 } from './types';
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
   const [storageModalOpen, setStorageModalOpen] = useState(false);
+  const [writingStyle, setWritingStyle] = useState<WritingStyle>('wimpy');
 
   useEffect(() => {
     let active = true;
@@ -185,7 +187,7 @@ export default function App() {
   const filledBlocks = countFilledBlocks(currentDraft);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell style-${writingStyle}`}>
       <TopPassportBar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -195,6 +197,8 @@ export default function App() {
         profile={profile}
         storageMode={data.storageMode}
         filledBlocks={filledBlocks}
+        writingStyle={writingStyle}
+        onChangeWritingStyle={setWritingStyle}
         onOpenStorageModal={() => setStorageModalOpen(true)}
       />
 
